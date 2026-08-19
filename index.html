@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuum — Care Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f1;--surface:#fff;--surface2:#eef0ea;--ink:#171b19;--muted:#68716c;
+  --line:#d9ddd7;--green:#117c69;--green2:#0b6657;--gold:#b38a3e;--goldbg:#fbf2dc;
+  --red:#a24e45;--redbg:#f8e9e5;--purple:#66538f;--purplebg:#eee8fa;
+  --shadow:0 18px 50px rgba(23,35,28,.10);--shadow2:0 30px 80px rgba(0,0,0,.13);
+  --serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Inter,Arial,sans-serif;--mono:"IBM Plex Mono",monospace;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}button,select{font:inherit}.wrap{max-width:1220px;margin:auto;padding:0 28px}
+nav{display:none!important}
+.nav{display:flex;justify-content:space-between;align-items:center;width:100%}.brand{font:600 20px var(--serif);display:flex;align-items:center;gap:9px}
+.brandMark{display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:6px;width:28px;height:28px;font:700 12px var(--sans)}
+.links{display:flex;gap:28px;font-size:12px;color:var(--muted)}.cta{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer}
+.kicker{font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+/* HERO */
+.hero{
+  position:relative;
+  padding:0;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(17,124,105,.16), transparent 30%),
+    radial-gradient(circle at 86% 10%, rgba(179,138,62,.14), transparent 28%),
+    radial-gradient(circle at 55% 76%, rgba(255,255,255,.72), transparent 42%),
+    linear-gradient(135deg,#e8efeb 0%,#f9f8f4 46%,#e9efeb 100%);
+}
+.heroImageWrap{
+  position:relative;
+  width:100%;
+  line-height:0;
+  isolation:isolate;
+}
+.heroImageWrap::before{
+  content:"";
+  position:absolute;
+  inset:7% 4% 3%;
+  background:linear-gradient(135deg,rgba(17,124,105,.18),rgba(179,138,62,.12),rgba(255,255,255,.18));
+  filter:blur(38px);
+  border-radius:34px;
+  transform:translateY(18px) scale(.985);
+  z-index:-1;
+}
+.heroNavOverlay{
+  position:fixed;top:0;left:0;width:100%;height:clamp(86px,10.9vw,118px);
+  z-index:30;display:flex;align-items:center;
+  padding:0 clamp(24px,4.3vw,48px);
+  background:rgba(247,248,244,.94);
+  border-bottom:1px solid rgba(23,35,28,.10);
+  box-shadow:0 1px 0 rgba(23,35,28,.04);
+  backdrop-filter:blur(10px) saturate(1.04);
+  -webkit-backdrop-filter:blur(10px) saturate(1.04);
+  transition:background .28s ease,box-shadow .28s ease,backdrop-filter .28s ease;
+}
+.heroNavOverlay.scrolled{
+  background:rgba(247,248,244,.97);
+  box-shadow:0 8px 30px rgba(23,35,28,.10);
+}
+.heroNavInner{width:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.heroNavBrand{display:flex;align-items:center;gap:16px;border:0;background:transparent;padding:0;color:var(--ink);cursor:pointer}
+.heroNavMark{display:grid;place-items:center;width:44px;height:44px;border-radius:9px;background:#171b19;color:#fff;font:700 19px var(--sans);line-height:1}
+.heroNavName{font:700 clamp(22px,2.2vw,30px) var(--serif);letter-spacing:-.02em}
+.heroNavActions{display:flex;align-items:center;gap:30px}
+.heroNavWorkspace{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:#171b19;color:#fff;padding:15px 22px;font:700 15px var(--sans);cursor:pointer;box-shadow:0 5px 14px rgba(23,35,28,.12)}
+.heroNavMenu{display:grid;place-items:center;width:42px;height:42px;border:0;background:transparent;color:#171b19;cursor:pointer;padding:0}
+.heroNavMenu svg{width:34px;height:34px}
+.heroNavOverlay.scrolled .heroNavMark{width:38px;height:38px;font-size:17px}
+.heroNavOverlay.scrolled .heroNavName{font-size:24px}
+.heroNavOverlay.scrolled .heroNavWorkspace{padding:11px 18px;font-size:13px}
+@media(max-width:650px){
+  .heroNavOverlay{height:68px;padding:0 18px}
+  .heroNavOverlay.scrolled{height:64px}
+  .heroNavInner{gap:12px}
+  .heroNavBrand{gap:9px}
+  .heroNavMark{width:34px;height:34px;border-radius:7px;font-size:15px}
+  .heroNavName{font-size:20px}
+  .heroNavWorkspace{display:none}
+  .heroNavActions{gap:4px}
+  .heroNavMenu{width:40px;height:40px}
+  .heroNavMenu svg{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .heroImage{transform:none}
+}
+
+.heroMenu{position:fixed;top:18px;right:24px;width:min(340px,calc(100vw - 32px));padding:18px;background:rgba(23,27,25,.97);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.28);z-index:50;opacity:0;transform:translateY(-10px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .18s ease}.heroMenu.open{opacity:1;transform:none;pointer-events:auto}.heroMenuHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.heroMenuTitle{font:600 18px var(--serif)}.heroMenuClose{border:0;background:rgba(255,255,255,.08);color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer}.heroMenu a{display:block;color:#fff;text-decoration:none;padding:12px 10px;border-radius:9px;font-size:12px}.heroMenu a:hover{background:rgba(255,255,255,.08)}.heroNavBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.08);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s ease}.heroNavBackdrop.open{opacity:1;pointer-events:auto}.heroImage{
+  display:block;
+  width:101.5%;
+  max-width:none;
+  height:auto;
+  object-fit:contain;
+  margin-left:-.75%;
+  box-shadow:0 28px 80px rgba(23,35,28,.14);
+}
+.heroGrid{display:block}
+/* STORY */
+.story{padding:100px 0;background:#fff}.storyGrid{display:grid;grid-template-columns:.7fr 1.3fr;gap:90px;align-items:start}.story h2{font:600 clamp(36px,4.2vw,54px)/1.04 var(--serif);letter-spacing:-.035em;margin:12px 0}.storyLead{font-size:17px;line-height:1.8;color:var(--muted);max-width:700px}.storyLead strong{color:var(--ink)}
+.storyRail{position:sticky;top:105px}.railLabel{font:700 9px var(--mono);letter-spacing:.12em;color:var(--green);text-transform:uppercase}.railLine{width:1px;height:120px;background:var(--line);margin:18px 0 18px 4px}.railText{font:500 14px/1.6 var(--muted);max-width:220px}
+.storyCopy p{font-size:16px;line-height:1.85;color:#49524d;margin:0 0 22px}.storyCopy p strong{color:var(--ink)}
+.question{margin-top:36px;padding:26px 28px;border-left:3px solid var(--gold);background:var(--goldbg);border-radius:0 12px 12px 0}.question b{font:600 25px/1.3 var(--serif)}
+/* CASE */
+.caseStory{padding:100px 0}.sectionHead{max-width:760px;margin-bottom:42px}.sectionHead h2{font:600 clamp(38px,4.2vw,54px)/1.05 var(--serif);letter-spacing:-.035em;margin:12px 0 16px}.sectionLead{font-size:16px;line-height:1.75;color:var(--muted)}
+.caseBanner{background:var(--ink);color:#fff;border-radius:18px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:30px;margin-bottom:18px}.caseBanner .caseId{font:600 17px var(--mono)}.caseBanner .caseDesc{font-size:13px;color:#bfc6c1;margin-top:5px}.caseBanner .caseState{text-align:right}.caseBanner .caseState span{display:block;font:700 9px var(--mono);letter-spacing:.1em;color:#9fb8ad;text-transform:uppercase}.caseBanner .caseState b{display:block;margin-top:5px;color:#e7c986}
+.caseGrid{display:grid;grid-template-columns:1fr 1.08fr 1fr;gap:14px}.casePanel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.casePanelHead{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.casePanelHead strong{font-size:13px}.role{background:var(--ink);color:#fff;border-radius:6px;padding:7px 9px;font:800 8px var(--mono)}
+.queue .row{padding:14px 16px;border-bottom:1px solid var(--line)}.rowtop{display:flex;justify-content:space-between;gap:8px}.id{font:600 9px var(--mono);color:#818983}.badge{font-size:8px;border-radius:20px;padding:4px 7px}.esc{background:var(--purplebg);color:var(--purple)}.res{background:#e4f3eb;color:#27745b}.over{background:var(--goldbg);color:#8b6a24}.row h4{font-size:11px;line-height:1.45;margin:8px 0}.meta{font-size:8px;color:#7b827d;display:flex;justify-content:space-between}.queueFooter{padding:14px 16px;font-size:9px;color:var(--muted)}
+.record .body{padding:18px}.record h3{font:600 23px var(--serif);margin:0 0 3px}.sub{font-size:9px;color:#7b827d}.patient{background:#eef0ea;border-radius:9px;padding:14px;margin:15px 0;font-size:10px;line-height:1.5}.patient b{display:block;font-size:12px}.obligation{background:var(--goldbg);border:1px solid #ead49b;border-radius:9px;padding:13px;font-size:10px;line-height:1.5}.obligation strong{display:block;margin-top:5px}.metaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:17px 0;border-bottom:1px solid var(--line);font-size:8px;color:#7b827d}.metaGrid b{display:block;color:#222;font-size:10px;margin-top:5px}.warn{color:#967126!important}
+.timeline{padding:18px 0 2px}.t{position:relative;padding:0 0 20px 25px}.t:before{content:"";position:absolute;left:5px;top:11px;bottom:-2px;width:1px;background:#d9ddd7}.t:last-child:before{display:none}.tdot{position:absolute;left:0;top:2px;width:12px;height:12px;border-radius:50%;background:#d7dcd7;border:2px solid #fff;box-shadow:0 0 0 1px #cbd0cb}.t.done .tdot{background:var(--green);box-shadow:none}.t.active .tdot{background:#fff;box-shadow:0 0 0 2px var(--gold)}.t h4{font-size:11px;margin:0 0 4px}.t p{font-size:9px;line-height:1.5;color:#7b827d;margin:0}.miniBox{margin-top:8px;border:1px solid var(--line);border-radius:7px;padding:9px;font-size:9px;color:var(--muted);line-height:1.55}.miniBox b{color:var(--ink)}
+.clin{background:#eef0eb}.clinBody{padding:18px}.route,.evidence,.block{background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px;margin-bottom:14px}.route strong{display:block;font-size:12px;margin:7px 0}.route span{font-size:9px;color:#68716c}.label{font:700 8px var(--mono);letter-spacing:.08em;color:#727a75;text-transform:uppercase}.big{font-size:20px;font-weight:800;margin:7px 0 15px;color:var(--red)}.ev{padding:12px;border-top:1px solid var(--line)}.ev:first-child{border-top:0}.ev h5{font:800 8px var(--mono);letter-spacing:.1em;margin:0 0 7px}.known h5{color:#28775f}.unknown h5{color:#a35347}.ev ul{margin:0;padding-left:16px;font-size:9px;line-height:1.6}.gate{background:#f3f5f1;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:9px;line-height:1.6}.gate strong{display:block;font-size:10px;margin-bottom:4px}.button{width:100%;background:var(--green);color:#fff;border:0;border-radius:7px;padding:11px;font-size:10px;font-weight:700;margin-top:4px}
+/* MODEL */
+.model{padding:100px 0;background:#fff}.modelIntro{max-width:760px}.modelIntro h2{font:600 clamp(38px,4.2vw,54px)/1.05 var(--serif);margin:12px 0;letter-spacing:-.035em}.modelIntro p{font-size:16px;line-height:1.75;color:var(--muted)}.modelCards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:42px}.mcard{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:18px;min-height:175px}.mnum{font:700 9px var(--mono);color:var(--green)}.mcard h3{font:600 17px var(--serif);margin:28px 0 8px}.mcard p{font-size:10px;color:var(--muted);line-height:1.55;margin:0}
+/* SCALE */
+.scale{padding:95px 0;background:#202421;color:#fff}.scaleGrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:start}.scale h2{font:600 clamp(38px,4.2vw,54px)/1.05 var(--serif);margin:12px 0}.scale p{font-size:15px;line-height:1.75;color:#b7c0ba}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.metric{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:24px;background:rgba(255,255,255,.035)}.metric b{display:block;font:600 36px var(--serif);color:#e7c986}.metric span{display:block;font-size:11px;color:#b7c0ba;margin-top:5px}.scaleFoot{margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12);font:500 10px var(--mono);letter-spacing:.05em;color:#8e9a92}
+/* FOOTER */
+footer{background:#171b19;color:#fff;padding:62px 0}.footerGrid{display:flex;justify-content:space-between;gap:40px;align-items:flex-end}.footerBrand{font:600 30px var(--serif)}footer p{color:#aeb5b0;max-width:600px;line-height:1.65;font-size:12px;margin:10px 0 0}.footerNote{font-size:9px;color:#7f8983;text-align:right}
+/* responsive */
+@media(max-width:1000px){.heroGrid,.storyGrid,.scaleGrid{grid-template-columns:1fr}.heroGrid{gap:48px}.storyRail{position:static}.caseGrid{grid-template-columns:1fr}.modelCards{grid-template-columns:repeat(3,1fr)}.links{display:none}}
+@media(max-width:650px){.wrap{padding:0 17px}.hero{padding:60px 0}.hero h1{font-size:48px}.heroQuote{display:block}.heroQuote small{display:block;margin-bottom:8px}.lifecycle{overflow:auto}.steps{min-width:720px}.lifecycle{padding:20px}.story,.caseStory,.model{padding:70px 0}.storyGrid{gap:35px}.caseBanner{display:block}.caseBanner .caseState{text-align:left;margin-top:18px}.modelCards{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.footerGrid{display:block}.footerNote{text-align:left;margin-top:28px}}
+@media(max-width:430px){.modelCards{grid-template-columns:1fr}.hero h1{font-size:43px}.metrics{grid-template-columns:1fr}}
+
+/* CONTINUUM REFINEMENT — hierarchy, depth, and persistent navigation */
+.hero{
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 12%, rgba(17,124,105,.14), transparent 62%),
+    radial-gradient(ellipse 55% 48% at 86% 8%, rgba(179,138,62,.12), transparent 64%),
+    radial-gradient(ellipse 70% 55% at 52% 82%, rgba(255,255,255,.82), transparent 70%),
+    linear-gradient(135deg,#e7eeea 0%,#faf9f5 48%,#e7eeea 100%);
+}
+.heroImageWrap{
+  overflow:hidden;
+  padding-bottom:clamp(2px,.35vw,5px);
+}
+.heroImage{
+  transform:scale(1.055);
+  transform-origin:center top;
+  width:100%;
+  margin-left:0;
+  filter:saturate(1.01) contrast(1.015);
+  box-shadow:0 34px 90px rgba(23,35,28,.16);
+}
+.heroImageWrap::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.035),transparent 24%,transparent 82%,rgba(17,124,105,.025)),
+    radial-gradient(circle at 50% 8%,rgba(255,255,255,.10),transparent 42%);
+  mix-blend-mode:soft-light;
+}
+.heroNavOverlay{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  width:100%;
+  height:clamp(58px,10.8vw,124px);
+  z-index:60;
+  background-image:none; /* removed duplicated baked header */
+  background-repeat:no-repeat;
+  background-position:top center;
+  background-size:100% auto;
+  background-color:rgba(247,248,244,.96);
+  box-shadow:0 1px 0 rgba(23,35,28,.08),0 10px 30px rgba(23,35,28,.07);
+  backdrop-filter:blur(12px) saturate(1.08);
+  -webkit-backdrop-filter:blur(12px) saturate(1.08);
+}
+.heroNavOverlay.scrolled{
+  background-color:rgba(247,248,244,.98);
+  box-shadow:0 8px 30px rgba(23,35,28,.10);
+}
+.heroNavLink{z-index:2}
+@media(max-width:650px){
+  .heroImage{transform:scale(1.035)}
+  .heroNavOverlay{height:68px;background-size:auto 91vw}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .heroImage{transform:none}
+}
+
+/* FINAL HEADER CLEANUP: exactly one live sticky header.
+   The hero artwork contains a baked copy of the header, so crop that strip out
+   and let the live header above be the only visible navigation. */
+.heroNavOverlay{background-image:none !important;}
+.heroImageWrap{
+  margin-top:clamp(56px,11.0vw,120px);
+  overflow:hidden;
+}
+.heroImage{
+  transform:translateY(calc(-1 * clamp(56px,11.0vw,120px))) scale(1.055);
+  transform-origin:center top;
+}
+@media(max-width:650px){
+  .heroImageWrap{margin-top:68px;}
+  .heroImage{transform:translateY(-68px) scale(1.035);}
+}
+@media(prefers-reduced-motion:reduce){
+  .heroImage{transform:translateY(calc(-1 * clamp(56px,11.0vw,120px))) scale(1.055);}
+}
+
+/* ENTERPRISE REFINEMENT — surgical layer; preserves Continuum visual language */
+.queueControls{padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbf8}
+.queueModes{display:flex;gap:6px;flex-wrap:wrap}.queueMode{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;padding:7px 9px;font:700 8px var(--mono);cursor:pointer}.queueMode.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.queueSummary{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:8px;color:var(--muted)}.queueSummary b{color:var(--ink)}
+.cluster{position:relative}.cluster .clusterCount{font:800 8px var(--mono);color:var(--green);background:#e6f2ed;border-radius:10px;padding:3px 6px;margin-left:4px}.clusterSignals{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}.signal{font:700 7px var(--mono);letter-spacing:.02em;padding:3px 5px;border-radius:5px;background:#f1f3ef;color:#59635d}.signal.high{background:var(--redbg);color:var(--red)}.signal.sla{background:var(--goldbg);color:#8b6a24}.signal.conflict{background:var(--purplebg);color:var(--purple)}
+.whyRank{margin-top:8px;padding:8px 9px;border:1px dashed #cdd3cd;border-radius:7px;background:#fbfcfa;font-size:8px;line-height:1.45;color:var(--muted)}.whyRank b{color:var(--ink)}
+.sourceRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:8px}.sourceRow:first-child{border-top:0}.sourceTag{font:700 7px var(--mono);padding:3px 5px;border-radius:4px;background:#eef0ea;color:#58615b}.confidence{font:700 8px var(--mono)}.low{color:var(--red)}.accepted{color:var(--green)}
+.auditMini{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcfa}.auditMiniHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.auditMiniHead b{font-size:9px}.auditMiniHead span{font:700 7px var(--mono);color:var(--muted)}.auditLine{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:8px;padding:5px 0;border-top:1px solid #e5e8e3}.auditLine:first-of-type{border-top:0}.auditTime{font:600 7px var(--mono);color:#7b827d}.auditLine b{font-weight:700;color:var(--ink)}
+.integration{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:9px 10px;border-radius:8px;background:#f0f3ef;border:1px solid var(--line);font-size:8px}.integration b{font-size:8px}.sync{font:700 7px var(--mono);color:var(--green)}
+.stateRail{display:flex;align-items:center;gap:0;margin:14px 0 2px;padding:10px 0 0}.stateNode{display:flex;align-items:center;gap:5px;font:700 7px var(--mono);color:#7a827c;white-space:nowrap}.stateNode i{width:7px;height:7px;border-radius:50%;background:#d5dbd6;border:1px solid #c6ccc7}.stateNode.done{color:var(--green)}.stateNode.done i{background:var(--green);border-color:var(--green)}.stateNode.active{color:#8b6a24}.stateNode.active i{background:#fff;border:2px solid var(--gold)}.stateLine{height:1px;background:#d9ddd7;flex:1;min-width:8px;margin:0 5px}
+.evidenceStatus{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;margin-top:8px;border-radius:7px;background:#f7f8f5;font-size:8px}.evidenceStatus b{color:var(--green)}
+.caseBanner .caseState b{font-size:13px}
+@media(max-width:650px){.queueModes{overflow:auto;flex-wrap:nowrap}.queueMode{white-space:nowrap}.stateRail{overflow:auto}.stateNode{white-space:nowrap}.stateLine{min-width:16px}}
+</style>
+</head>
+<body>
+
+
+<main>
+
+<section class="hero" aria-label="Continuum hero">
+  <div class="heroNavOverlay" aria-label="Primary navigation">
+    <div class="heroNavInner">
+      <button class="heroNavBrand" aria-label="Go to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <span class="heroNavMark" aria-hidden="true">C</span>
+        <span class="heroNavName">Continuum</span>
+      </button>
+      <div class="heroNavActions">
+        <button class="heroNavWorkspace" aria-label="View the workspace" onclick="document.querySelector('#workspace')?.scrollIntoView({behavior:'smooth'})">View the workspace&nbsp; →</button>
+        <button class="heroNavMenu" aria-label="Open navigation" onclick="toggleHeroMenu(true)">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10h30M5 20h30M5 30h30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="heroImageWrap">
+    <img class="heroImage" alt="Continuum care operations platform hero" src="./hero.jpg">
+  </div>
+  <div class="heroNavBackdrop" id="heroNavBackdrop" onclick="toggleHeroMenu(false)"></div>
+  <div class="heroMenu" id="heroMenu" aria-hidden="true">
+    <div class="heroMenuHead"><div class="heroMenuTitle">Continuum</div><button class="heroMenuClose" aria-label="Close navigation" onclick="toggleHeroMenu(false)">×</button></div>
+    <a href="#story" onclick="toggleHeroMenu(false)">Why it exists</a>
+    <a href="#case" onclick="toggleHeroMenu(false)">Care journey</a>
+    <a href="#model" onclick="toggleHeroMenu(false)">Operating model</a>
+    <a href="#workspace" onclick="toggleHeroMenu(false)">Workspace</a>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap storyGrid">
+    <div class="storyRail">
+      <div class="railLabel">Why Continuum exists</div>
+      <div class="railLine"></div>
+      <div class="railText">The hospital can record what it intended. Continuum follows what happened next.</div>
+    </div>
+    <div class="storyCopy">
+      <h2>Discharge is a handoff, not an ending.</h2>
+      <p>A patient can leave with the right diagnosis, the right prescription and the right follow-up plan — and still fail to complete the care that plan depends on.</p>
+      <p>The appointment may never happen. The medication may not be started. A follow-up call may go unanswered. A new symptom may appear. A measurement may cross a threshold.</p>
+      <p>The clinical team documented the <strong>intention</strong>. But the health system still needs to know what happened in the days and weeks that followed.</p>
+      <div class="question"><b>Continuum is built around that missing middle: the space between “this should happen” and “this actually happened.”</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="caseStory" id="case">
+  <div class="wrap">
+    <div class="sectionHead">
+      <div class="kicker">A synthetic care journey</div>
+      <h2>Follow one case from discharge to resolution.</h2>
+      <p class="sectionLead">Continuum does not treat follow-through as a checkbox. It gives every obligation an identity, a state, an owner, evidence requirements and a path to resolution.</p>
+    </div>
+
+    <div class="caseBanner">
+      <div><div class="caseId">OBL-0921</div><div class="caseDesc">Patient P-2048 · Hypertension · Day 7 post-discharge · General Medicine</div></div>
+      <div class="caseState"><span>Current workflow state</span><b>Exception detected</b></div>
+    </div>
+
+    <div class="caseGrid">
+      <aside class="casePanel queue" id="workspace">
+        <div class="casePanelHead"><strong>Care operations queue</strong><span class="role">CARE MANAGER</span></div>
+        <div class="queueControls">
+          <div class="queueModes" role="tablist" aria-label="Queue mode">
+            <button class="queueMode active" type="button">Default</button>
+            <button class="queueMode" type="button">High-risk</button>
+            <button class="queueMode" type="button">Bulk assign</button>
+          </div>
+          <div class="queueSummary"><span><b>17</b> high-risk clusters</span><span><b>6</b> unassigned</span></div>
+        </div>
+        <div class="row cluster"><div class="rowtop"><span class="id">P-2048 · OBL-0921</span><span><span class="badge over">Priority 98</span><span class="clusterCount">3 signals</span></span></div><h4>Elevated BP follow-up — clustered exception.</h4><div class="clusterSignals"><span class="signal high">CLINICAL</span><span class="signal sla">SLA 38m</span><span class="signal conflict">EVIDENCE CONFLICT</span></div><div class="meta"><span>Nurse Ada</span><span>11:24 AM active</span></div><div class="whyRank"><b>Why ranked here:</b> clinical rule severity + SLA proximity + evidence conflict.</div></div>
+        <div class="row cluster"><div class="rowtop"><span class="id">P-1982 · OBL-0934</span><span><span class="badge over">Priority 94</span><span class="clusterCount">2 signals</span></span></div><h4>Follow-up verification overdue.</h4><div class="clusterSignals"><span class="signal sla">SLA BREACH</span><span class="signal">OWNER UNRESOLVED</span></div><div class="meta"><span>Unassigned</span><span>02h 45m overdue</span></div></div>
+        <div class="row cluster"><div class="rowtop"><span class="id">P-2017 · OBL-0887</span><span><span class="badge esc">Priority 91</span><span class="clusterCount">2 signals</span></span></div><h4>Day 7 checkpoint missed — patient unreachable.</h4><div class="clusterSignals"><span class="signal sla">SLA 52m</span><span class="signal">CONTACT FAILURE</span></div><div class="meta"><span>Nurse Daniel</span><span>00h 52m active</span></div></div>
+        <div class="row cluster"><div class="rowtop"><span class="id">P-1764 · OBL-0744</span><span class="badge over">Priority 76</span></div><h4>Appointment confirmation could not be verified.</h4><div class="meta"><span>Nurse Ada</span><span>11h 25m remaining</span></div></div>
+        <div class="queueFooter">Showing 4 exception clusters · 214 total tracked obligations · related signals are grouped by patient + obligation + episode</div>
+      </aside>
+
+      <section class="casePanel record">
+        <div class="casePanelHead"><div><span class="id">OBL-0921 · POST-DISCHARGE CARE</span><h3>OBL-0921</h3><span class="sub">Care journey · operational case record</span></div><span class="badge over">Resolution not established</span></div>
+        <div class="body">
+          <div class="patient"><b>Patient P-2048</b>56 years · Hypertension · Day 7 post-discharge · General Medicine</div>
+          <div class="obligation"><span class="micro">POST-DISCHARGE FOLLOW-UP</span><strong>3 elevated blood-pressure readings this week. Follow-up verification is overdue.</strong></div>
+          <div class="metaGrid"><div>CARE MILESTONE<b>Day 7 follow-up</b></div><div>ADHERENCE<b class="warn">Unconfirmed</b></div><div>OWNER<b>Nurse Ada</b></div></div>
+          <div class="stateRail" aria-label="Journey state"><span class="stateNode done"><i></i>INTENT</span><span class="stateLine"></span><span class="stateNode done"><i></i>OBLIGATION</span><span class="stateLine"></span><span class="stateNode active"><i></i>EVIDENCE</span><span class="stateLine"></span><span class="stateNode active"><i></i>EXCEPTION</span><span class="stateLine"></span><span class="stateNode"><i></i>REVIEW</span><span class="stateLine"></span><span class="stateNode"><i></i>RESOLUTION</span></div>
+
+          <div class="timeline">
+            <div class="t done"><div class="tdot"></div><h4>Hospital discharge</h4><p>Discharge plan and instructions recorded.</p></div>
+            <div class="t done"><div class="tdot"></div><h4>Care obligations created</h4><p>Expected follow-up actions and checkpoints assigned.</p></div>
+            <div class="t done"><div class="tdot"></div><h4>Day 3 follow-up checkpoint</h4><p>First check-in completed and evidence received.</p></div>
+            <div class="t active"><div class="tdot"></div><h4>Day 7 follow-up checkpoint</h4><p>Three elevated readings detected. Follow-up outcome is unconfirmed.</p><div class="miniBox"><b>Next action:</b> second outreach attempt · <b>Owner:</b> Nurse Daniel<br><b>Escalation:</b> clinical review if threshold remains unresolved at SLA breach</div></div>
+            <div class="t"><div class="tdot"></div><h4>Day 14 evidence gate</h4><p>Required evidence must be established before the journey can advance.</p></div>
+            <div class="t"><div class="tdot"></div><h4>Day 30 care review</h4><p>Final review before closure.</p></div>
+            <div class="t"><div class="tdot"></div><h4>Care obligation resolved</h4><p>Destination state: required checkpoints completed and verified.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="casePanel clin">
+        <div class="casePanelHead"><strong>Clinical operations</strong><span class="role">CARE MANAGER</span></div>
+        <div class="clinBody">
+          <div class="route"><span class="label">Clinical review route</span><strong>Elevated BP protocol — Rule 12A</strong><span>Operational escalation only. Clinical interpretation remains with <b>Clinical Reviewer</b>.</span></div>
+          <div class="block"><span class="label">Current state</span><div style="font-weight:800;color:#927126;margin-top:7px">Exception · review required</div><div class="evidenceStatus"><span>SLA</span><b>38m remaining</b></div></div>
+          <div class="block"><span class="label">Why this is flagged</span><p style="font-size:10px;line-height:1.5">3 abnormal readings + unresolved follow-up + evidence timestamp conflict.</p><span class="label">Assigned to</span><p style="font-size:10px;font-weight:800">Nurse Ada</p></div>
+          <div class="block"><span class="label">Latest accepted physiological data</span><div class="big">158 / 98 <small>mmHg</small></div><span class="label">Baseline average</span><div style="font-weight:800;margin-top:7px">126 / 78 <small>mmHg</small></div></div>
+          <div class="evidence">
+            <div class="ev known"><h5>WHAT WE KNOW</h5><ul><li>3 abnormal readings detected — latest 158/98 mmHg</li><li>Elevated BP protocol triggered — Rule 12A</li></ul></div>
+            <div class="ev unknown"><h5>WHAT WE DON'T KNOW</h5><ul><li>Whether the patient has been reached</li><li>Whether a clinical decision has been made</li><li>Whether the reading has returned to baseline</li></ul></div>
+          </div>
+          <div class="block"><span class="label">Evidence provenance</span><div class="sourceRow"><span><span class="sourceTag">DEVICE</span> BP reading</span><span class="confidence accepted">Accepted</span></div><div class="sourceRow"><span><span class="sourceTag">PATIENT</span> handwritten log</span><span class="confidence low">62% time</span></div><div class="sourceRow"><span><span class="sourceTag">SYSTEM</span> discharge plan</span><span class="confidence accepted">Verified</span></div></div>
+          <div class="gate"><strong>🔒 Clinical decision gate</strong>Care Managers can route, contact, correct evidence extraction and escalate. They cannot clinically dismiss or close this physiological exception. A licensed Clinical Reviewer must record the decision.</div>
+          <div class="auditMini"><div class="auditMiniHead"><b>Recent audit</b><span>APPEND-ONLY</span></div><div class="auditLine"><span class="auditTime">11:24:18.341</span><span><b>Exception created</b> · Rule 12A</span></div><div class="auditLine"><span class="auditTime">11:24:19.002</span><span><b>Assigned</b> · Nurse Ada</span></div><div class="auditLine"><span class="auditTime">11:31:42.718</span><span><b>Evidence conflict</b> · timestamp mismatch</span></div></div>
+          <div class="integration"><span><b>System of record</b><br>Source clinical record · no silent overwrite</span><span class="sync">SYNC READY</span></div>
+          <button class="button">Review &amp; contact patient</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="model" id="model">
+  <div class="wrap">
+    <div class="modelIntro">
+      <div class="kicker">The operating model</div>
+      <h2>From clinical intent to verified resolution.</h2>
+      <p>Every post-discharge commitment becomes a stateful obligation. Evidence moves the case forward; conflicts, missed checkpoints and SLA risk create exceptions. Exceptions route according to role, ownership and clinical authority, with resolution reopened when subsequent evidence invalidates closure.</p>
+    </div>
+    <div class="modelCards">
+      <div class="mcard"><div class="mnum">01</div><h3>Intent</h3><p>The discharge plan becomes an explicit clinical commitment.</p></div>
+      <div class="mcard"><div class="mnum">02</div><h3>Obligation</h3><p>Expected actions and checkpoints are created and assigned.</p></div>
+      <div class="mcard"><div class="mnum">03</div><h3>Evidence</h3><p>The workspace records what is confirmed and what remains unknown.</p></div>
+      <div class="mcard"><div class="mnum">04</div><h3>Exception</h3><p>Signals that break the expected path become visible and routable.</p></div>
+      <div class="mcard"><div class="mnum">05</div><h3>Review</h3><p>Clinical decisions remain inside the appropriate authority boundary.</p></div>
+      <div class="mcard"><div class="mnum">06</div><h3>Resolution</h3><p>A journey closes only when the required outcome is verified.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="scale">
+  <div class="wrap scaleGrid">
+    <div>
+      <div class="kicker" style="color:#9fb8ad">Designed for operations at scale</div>
+      <h2>One patient makes the problem human. The queue makes it operational.</h2>
+      <p>Continuum is not a replacement for the clinical record. It is the operational layer for the people responsible for hundreds of care obligations — with visibility into what is waiting, overdue, escalated, evidence-conflicted, unresolved and ready for review.</p>
+      <div class="scaleFoot">SYNTHETIC DEMO DATA · NOT CONNECTED TO A LIVE CLINICAL SYSTEM</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><b>214</b><span>Total tracked care obligations</span></div>
+      <div class="metric"><b>24</b><span>Requiring attention</span></div>
+      <div class="metric"><b>6</b><span>Overdue verification checkpoints</span></div>
+      <div class="metric"><b>2</b><span>Escalated to clinical review</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footerGrid">
+    <div><div class="footerBrand">Continuum</div><p>Operational infrastructure for the space between the clinical encounter and the next completed step.</p></div>
+    <div class="footerNote">Post-discharge care operations · synthetic demo data<br>Designed as a product concept</div>
+  </div>
+</footer>
+
+<script>
+function toggleHeroMenu(open){const menu=document.querySelector('#heroMenu'),backdrop=document.querySelector('#heroNavBackdrop');menu?.classList.toggle('open',open);backdrop?.classList.toggle('open',open);menu?.setAttribute('aria-hidden',String(!open));}
+const heroNav=document.querySelector('.heroNavOverlay');
+const heroNavTrigger=120;
+function updateHeroNav(){
+  heroNav?.classList.toggle('scrolled',window.scrollY>heroNavTrigger);
+}
+window.addEventListener('scroll',updateHeroNav,{passive:true});
+updateHeroNav();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleHeroMenu(false)});
+document.querySelectorAll('button[data-target]').forEach(b=>b.addEventListener('click',()=>document.querySelector(b.dataset.target)?.scrollIntoView({behavior:'smooth'})));
+</script>
+
+<script>
+document.querySelectorAll('.queueMode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.queueMode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}));
+</script>
+
+<style>
+/* Continuum enterprise interaction views — additive layer */
+.cc-modal-backdrop{position:fixed;inset:0;background:rgba(17,25,21,.52);backdrop-filter:blur(7px);z-index:1000;display:none;align-items:center;justify-content:center;padding:28px}
+.cc-modal-backdrop.open{display:flex}
+.cc-modal{width:min(1180px,96vw);max-height:92vh;overflow:auto;background:#f5f0e7;border:1px solid rgba(36,55,47,.22);box-shadow:0 28px 90px rgba(17,25,21,.28);color:#17251f}
+.cc-modal.dark{background:#17251f;color:#f5f0e7}
+.cc-modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid rgba(36,55,47,.16)}
+.cc-modal-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:inherit}
+.cc-body{padding:22px}
+.cc-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.cc-panel{border:1px solid rgba(36,55,47,.18);background:rgba(255,255,255,.46);padding:18px}
+.cc-darkpanel{background:#111a16;border-color:rgba(245,240,231,.14)}
+.cc-label{font:700 10px/1.2 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.68}
+.cc-table{width:100%;border-collapse:collapse;font-size:13px}
+.cc-table th,.cc-table td{padding:11px 8px;border-bottom:1px solid rgba(36,55,47,.12);text-align:left}
+.cc-table th{font:700 9px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.cc-check{width:16px;height:16px}
+.cc-actionbar{position:sticky;bottom:0;margin:18px -22px -22px;padding:15px 22px;background:#17251f;color:#f5f0e7;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cc-btn{border:1px solid rgba(36,55,47,.25);padding:10px 14px;background:#f5f0e7;color:#17251f;font-weight:700;cursor:pointer}
+.cc-btn.primary{background:#9fb8ad}
+.cc-btn.danger{background:#9b5f51;color:#fff;border-color:#9b5f51}
+.cc-select,.cc-input,.cc-textarea{width:100%;box-sizing:border-box;border:1px solid rgba(36,55,47,.24);background:#fffdf8;padding:10px;color:#17251f}
+.cc-textarea{min-height:90px;resize:vertical}
+.cc-artifact{min-height:390px;border:1px dashed rgba(36,55,47,.35);background:linear-gradient(135deg,#e8dfd0,#f8f3e9);display:flex;align-items:center;justify-content:center;position:relative}
+.cc-paper{width:72%;height:74%;background:#fbf7ed;box-shadow:0 10px 25px rgba(0,0,0,.14);transform:rotate(-2deg);padding:24px;font-family:"IBM Plex Mono",monospace;position:relative}
+.cc-box{position:absolute;border:2px solid #a77a3d;background:rgba(167,122,61,.10)}
+.cc-verify{border-left:4px solid #a77a3d;padding:10px;background:rgba(167,122,61,.09)}
+.cc-verified{border-left:4px solid #5f806f;padding:10px;background:rgba(95,128,111,.10)}
+.cc-sig{font:10px "IBM Plex Mono",monospace;padding:10px;border:1px solid rgba(95,128,111,.3);background:rgba(95,128,111,.08)}
+.cc-clickable{cursor:pointer}
+.cc-clickable:hover{outline:1px solid rgba(167,122,61,.65);outline-offset:2px}
+@media(max-width:800px){.cc-grid{grid-template-columns:1fr}.cc-actionbar{position:static;flex-direction:column;align-items:stretch}.cc-modal-backdrop{padding:10px}}
+</style>
+
+<div class="cc-modal-backdrop" id="bulkModal" aria-hidden="true">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><div><div class="cc-label">Bulk assign workspace</div><strong>Exception workload allocation</strong></div><button data-close="bulkModal">×</button></div>
+    <div class="cc-body">
+      <div class="cc-label">Selected workload · <span id="bulkCount">0</span> clusters</div>
+      <table class="cc-table" style="margin-top:10px">
+        <thead><tr><th></th><th>Cluster</th><th>Exceptions</th><th>Risk</th><th>SLA</th><th>Current owner</th></tr></thead>
+        <tbody>
+          <tr><td><input class="cc-check bulk-check" type="checkbox"></td><td>CLUSTER-2048</td><td>3</td><td>HIGH</td><td>38m</td><td>Unassigned</td></tr>
+          <tr><td><input class="cc-check bulk-check" type="checkbox"></td><td>CLUSTER-1822</td><td>2</td><td>HIGH</td><td>−12m</td><td>Unassigned</td></tr>
+          <tr><td><input class="cc-check bulk-check" type="checkbox"></td><td>CLUSTER-1901</td><td>1</td><td>MODERATE</td><td>08m</td><td>Nurse Sam</td></tr>
+          <tr><td><input class="cc-check bulk-check" type="checkbox"></td><td>CLUSTER-1744</td><td>4</td><td>MODERATE</td><td>01h</td><td>Unassigned</td></tr>
+        </tbody>
+      </table>
+      <div class="cc-actionbar">
+        <div><strong id="bulkSummary">0 selected</strong><div style="font-size:11px;opacity:.7">Clinical exceptions remain subject to role authorization.</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="cc-select" style="width:250px" id="assigneeSelect">
+            <option>Nurse Daniel — 4 active · 2 overdue</option>
+            <option>Nurse Ada — 3 active · 0 overdue</option>
+            <option>Nurse Sam — 7 active · 1 overdue</option>
+            <option>Clinical Review Pool — 9 pending</option>
+          </select>
+          <button class="cc-btn primary" id="applyAssign">Assign selected</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-modal-backdrop" id="evidenceModal" aria-hidden="true">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><div><div class="cc-label">Evidence proof correction</div><strong>EVD-88321 · P-2048 · OBL-0921</strong></div><button data-close="evidenceModal">×</button></div>
+    <div class="cc-body">
+      <div class="cc-grid">
+        <section class="cc-panel">
+          <div class="cc-label">Original patient artifact · received 08:42:17.341</div>
+          <div class="cc-artifact" style="margin-top:12px">
+            <div class="cc-paper">
+              <div style="font-size:12px;margin-bottom:24px">BLOOD PRESSURE LOG</div>
+              <div style="font-size:15px;line-height:2">14/8&nbsp;&nbsp;9:10&nbsp;&nbsp;158/98<br>16/8&nbsp;&nbsp;8:40&nbsp;&nbsp;151/91</div>
+              <div class="cc-box" style="left:32%;top:34%;width:54%;height:12%"></div>
+              <div class="cc-box" style="left:30%;top:52%;width:58%;height:12%"></div>
+            </div>
+          </div>
+          <div style="font-size:11px;margin-top:10px;opacity:.7">Computer vision anchors remain linked to their corresponding structured fields.</div>
+        </section>
+        <section class="cc-panel">
+          <div class="cc-label">Extracted values · field-level confidence</div>
+          <div style="margin-top:12px;display:grid;gap:10px">
+            <div class="cc-verify"><strong>Time</strong> <span style="float:right">62% · UNVERIFIED</span><input class="cc-input" value="09:10" style="margin-top:7px"></div>
+            <div class="cc-verified"><strong>Systolic</strong> <span style="float:right">97% · VERIFIED</span><input class="cc-input" value="158" style="margin-top:7px"></div>
+            <div class="cc-verified"><strong>Diastolic</strong> <span style="float:right">96% · VERIFIED</span><input class="cc-input" value="98" style="margin-top:7px"></div>
+            <div class="cc-verify"><strong>Timestamp conflict</strong><p style="font-size:12px;margin:6px 0">Artifact: 09:10 · device metadata: 08:42</p><select class="cc-select"><option>Use handwritten timestamp — reviewer verified</option><option>Use device timestamp</option><option>Mark unresolved conflict</option></select></div>
+          </div>
+          <div class="cc-actionbar" style="margin-top:18px">
+            <div><strong>Sync staging</strong><div style="font-size:11px;opacity:.7">Nothing writes to the EHR until confirmation.</div></div>
+            <button class="cc-btn primary" id="confirmEvidence">Confirm &amp; Apply</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cc-modal-backdrop" id="clinicalModal" aria-hidden="true">
+  <div class="cc-modal dark">
+    <div class="cc-modal-head"><div><div class="cc-label">Licensed clinical reviewer</div><strong>🔒 Clinical Decision Gate · OBL-0921</strong></div><button data-close="clinicalModal">×</button></div>
+    <div class="cc-body">
+      <div class="cc-grid">
+        <section class="cc-panel cc-darkpanel">
+          <div class="cc-label">Clinical interpretation</div>
+          <h2 style="margin:8px 0 4px">P-2048 · Hypertension</h2>
+          <p style="opacity:.72">Day 7 post-discharge · General Medicine</p>
+          <div style="margin-top:20px">
+            <div class="cc-label">Physiological trend</div>
+            <div style="font-size:32px;font-weight:800;margin:8px 0">158 / 98 <small style="font-size:13px">mmHg</small></div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.72">Baseline 126 / 78 · 3 abnormal readings · Rule 12A triggered</div>
+          </div>
+          <div style="margin-top:20px">
+            <div class="cc-label">Accepted evidence</div>
+            <div class="cc-verified" style="color:#f5f0e7;margin-top:8px">Patient artifact reviewed · timestamp reconciled · provenance retained</div>
+          </div>
+        </section>
+        <section class="cc-panel cc-darkpanel">
+          <div class="cc-label">Authorized clinical actions</div>
+          <div style="display:grid;gap:12px;margin-top:12px">
+            <div style="border:1px solid rgba(245,240,231,.16);padding:15px">
+              <strong>Clinically Dismiss Exception</strong>
+              <p style="font-size:12px;opacity:.7">Requires standardized justification and clinical note.</p>
+              <select class="cc-select"><option>Select justification code</option><option>CLIN-01 · Benign transient elevation</option><option>CLIN-02 · Measurement artifact</option><option>CLIN-03 · Clinical context supersedes threshold</option></select>
+              <textarea class="cc-textarea" style="margin-top:8px" placeholder="Required clinical rationale"></textarea>
+              <button class="cc-btn danger clinical-action" style="margin-top:8px">Clinically Dismiss Exception</button>
+            </div>
+            <div style="border:1px solid rgba(245,240,231,.16);padding:15px">
+              <strong>Alter Protocol Treatment Route</strong>
+              <p style="font-size:12px;opacity:.7">Select an authorized protocol transition.</p>
+              <select class="cc-select"><option>Rule 12B · Elevated BP escalation route</option><option>Rule 12C · Repeat measurement route</option></select>
+              <button class="cc-btn primary clinical-action" style="margin-top:8px">Execute Treatment Route</button>
+            </div>
+          </div>
+          <div class="cc-sig" style="margin-top:14px;color:#f5f0e7">SIGNATURE POLICY · Append-only event · actor role · policy version · event hash · previous-event hash · high-resolution timestamp</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const open = id => { const e=document.getElementById(id); if(e){e.classList.add('open');e.setAttribute('aria-hidden','false');} };
+  const close = id => { const e=document.getElementById(id); if(e){e.classList.remove('open');e.setAttribute('aria-hidden','true');} };
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+  document.querySelectorAll('.cc-modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.cc-modal-backdrop.open').forEach(x=>close(x.id));});
+
+  const checks=[...document.querySelectorAll('.bulk-check')], count=document.getElementById('bulkCount'), summary=document.getElementById('bulkSummary');
+  const update=()=>{const n=checks.filter(x=>x.checked).length;count.textContent=n;summary.textContent=n+' selected';};
+  checks.forEach(x=>x.addEventListener('change',update));
+  document.getElementById('applyAssign')?.addEventListener('click',()=>{if(checks.some(x=>x.checked)){alert('Assignment staged for authorization.');}});
+  document.getElementById('confirmEvidence')?.addEventListener('click',()=>{alert('Evidence correction confirmed and staged for EHR synchronization.');close('evidenceModal');});
+  document.querySelectorAll('.clinical-action').forEach(b=>b.addEventListener('click',()=>alert('Clinical action requires an append-only signed event. The action has been staged for authorization.')));
+
+  // Add a small enterprise interaction rail to the existing workspace without changing navigation URLs.
+  const workspace=document.querySelector('#workspace');
+  if(workspace && !document.getElementById('enterpriseInteractionRail')){
+    const rail=document.createElement('div');
+    rail.id='enterpriseInteractionRail';
+    rail.style.cssText='margin-top:14px;padding-top:14px;border-top:1px solid rgba(36,55,47,.16);display:flex;gap:7px;flex-wrap:wrap';
+    rail.innerHTML='<span class="cc-label" style="width:100%">Enterprise actions</span><button class="cc-btn" data-open="bulkModal">Bulk assign</button><button class="cc-btn" data-open="evidenceModal">Review evidence</button><button class="cc-btn" data-open="clinicalModal">Clinical review</button>';
+    workspace.appendChild(rail);
+    rail.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open)));
+  }
+
+  // Make existing obligation rows/case IDs and owner-like labels act as entry points where present.
+  document.querySelectorAll('.row').forEach(row=>{
+    row.classList.add('cc-clickable');
+    row.addEventListener('click',()=>{ document.querySelector('#case')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+  });
+})();
+</script>
+
+</body>
+</html>
